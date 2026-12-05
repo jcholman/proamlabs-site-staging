@@ -1,4 +1,4 @@
-name: Stage existing public showcase
+name: Stage existing public showcase and Alpha CoLab
 on:
   push:
     branches: [main]
@@ -15,18 +15,21 @@ jobs:
     steps:
       - name: Checkout staging
         uses: actions/checkout@v4
-      - name: Stage the published showcase
+      - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
-          mkdir -p _site
+          git clone --depth 1 --branch review/alpha-colab-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          test "$(git -C /tmp/upstream rev-parse HEAD)" = "997aa2ba8945cf598800c3100c8d10d9afdfcaa1"
+          mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
           cp -R /tmp/upstream/showcase/assets _site/assets
+          cp -R /tmp/upstream/colab/alpha _site/colab/alpha
           cp CNAME _site/CNAME
           git -C /tmp/upstream rev-parse HEAD > _site/source-commit.txt
           touch _site/.nojekyll
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
-          sed -i 's#="\.\./#="https://jcholman.github.io/proam-labs-demos/#g;s#/proam-labs-demos/showcase/assets/#/assets/#g' _site/*.html
+          sed -i 's#href="../colab/alpha/"#href="/colab/alpha/"#g' _site/*.html
+          sed -i 's#="../#="https://jcholman.github.io/proam-labs-demos/#g;s#/proam-labs-demos/showcase/assets/#/assets/#g' _site/*.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
