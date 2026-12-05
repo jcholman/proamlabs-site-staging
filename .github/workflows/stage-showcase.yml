@@ -7,19 +7,15 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages-staging
-  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout staging repository
+      - name: Checkout staging
         uses: actions/checkout@v4
-      - name: Build public showcase snapshot
+      - name: Stage the published showcase
         shell: bash
         run: |
           git clone --depth 1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
@@ -30,15 +26,7 @@ jobs:
           git -C /tmp/upstream rev-parse HEAD > _site/source-commit.txt
           touch _site/.nojekyll
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
-          python3 - &lt;&lt;'PY'
-          from pathlib import Path
-          base='https://jcholman.github.io/proam-labs-demos/'
-          for p in Path('_site').glob('*.html'):
-              html=p.read_text(encoding='utf-8')
-              html=html.replace('="../','="'+base)
-              html=html.replace('/proam-labs-demos/showcase/assets/','/assets/')
-              p.write_text(html,encoding='utf-8')
-          PY
+          sed -i 's#="\.\./#="https://jcholman.github.io/proam-labs-demos/#g;s#/proam-labs-demos/showcase/assets/#/assets/#g' _site/*.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -46,5 +34,4 @@ jobs:
         with:
           path: _site
       - name: Deploy to Pages
-        id: deployment
         uses: actions/deploy-pages@v4
