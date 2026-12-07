@@ -26,12 +26,23 @@ jobs:
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
           cp -R /tmp/upstream/showcase/assets _site/assets
           cp -R /tmp/upstream/colab/alpha _site/colab/alpha
+          # Publish the three Arena demos used by the showcase, including their assets.
+          for version in 2 3 4; do
+            demo_dir="thinking-graph-arena-v0-${version}"
+            test -f "/tmp/upstream/${demo_dir}/index.html"
+            cp -R "/tmp/upstream/${demo_dir}" "_site/${demo_dir}"
+          done
           cp CNAME _site/CNAME
           git -C /tmp/upstream rev-parse HEAD > _site/source-commit.txt
           touch _site/.nojekyll
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           sed -i 's#href="../colab/alpha/"#href="/colab/alpha/"#g' _site/*.html
           sed -i 's#="../#="https://jcholman.github.io/proam-labs-demos/#g;s#/proam-labs-demos/showcase/assets/#/assets/#g' _site/*.html
+          # Keep the Arena iframe, tab switches and full-demo link on the staged host.
+          sed -i 's#https://jcholman.github.io/proam-labs-demos/thinking-graph-arena-v0-#./thinking-graph-arena-v0-#g;s#\.\./thinking-graph-arena-v0-#./thinking-graph-arena-v0-#g' _site/arena.html
+          for version in 2 3 4; do
+            test -f "_site/thinking-graph-arena-v0-${version}/index.html"
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
