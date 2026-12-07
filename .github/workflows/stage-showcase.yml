@@ -19,7 +19,7 @@ jobs:
       - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 --branch release/preview-smoked-glass-journey-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/preview-arena-v0-2-scroll-containment-20261207 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           SOURCE_SHA="$(cat staging-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
@@ -44,6 +44,12 @@ jobs:
           for version in 2 3 4; do
             test -f "_site/thinking-graph-arena-v0-${version}/index.html"
           done
+          # Regression guard: Arena v0.2 keeps simulation fixed while trace scrolls internally.
+          grep -Fq 'max-height:400px;overflow:auto' _site/thinking-graph-arena-v0-2/index.html
+          grep -Fq 'trace.scrollTop=' _site/thinking-graph-arena-v0-2/index.html
+          if grep -Fq 'current.scrollIntoView(' _site/thinking-graph-arena-v0-2/index.html; then
+            echo 'Arena v0.2 must not auto-scroll the containing page'; exit 1
+          fi
           # Regression guard: all three Arena controls must resolve on this same host.
           grep -Fq 'src="./thinking-graph-arena-v0-3/"' _site/arena.html
           grep -Fq 'href="./thinking-graph-arena-v0-3/"' _site/arena.html
