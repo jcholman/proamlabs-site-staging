@@ -83,5 +83,8 @@ jobs:
             sleep 3
           done
           echo 'Expected exactly one discoverable Pages artifact'; exit 1
+      - name: Allow Pages artifact metadata to settle
+        shell: bash
+        run: sleep 20
       - name: Deploy to Pages
         uses: actions/deploy-pages@v4
