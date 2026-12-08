@@ -19,7 +19,7 @@ jobs:
       - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 --branch release/preview-arena-v0-2-scroll-containment-20261207 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/preview-continuous-listening-v0-1-20261208 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           SOURCE_SHA="$(cat staging-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
