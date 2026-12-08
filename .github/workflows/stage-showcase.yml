@@ -44,6 +44,12 @@ jobs:
           for version in 2 3 4; do
             test -f "_site/thinking-graph-arena-v0-${version}/index.html"
           done
+          # Continuous Listening: correct JavaScript, link handling, and cache version.
+          node --check _site/signal-tuner.js
+          grep -Fq 'setListeningMode(true)' _site/signal-tuner.js
+          grep -Fq 'setListeningMode(false)' _site/signal-tuner.js
+          grep -Fq 'signal-tuner.js?v=20261208-continuous-listening-v01' _site/index.html
+          grep -Fq 'Explore Alpha’s CoLab' _site/index.html
           # Regression guard: Arena v0.2 keeps simulation fixed while trace scrolls internally.
           grep -Fq 'max-height:400px;overflow:auto' _site/thinking-graph-arena-v0-2/index.html
           grep -Fq 'trace.scrollTop=' _site/thinking-graph-arena-v0-2/index.html
