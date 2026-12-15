@@ -19,7 +19,7 @@ jobs:
       - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 --branch release/signal-engagement-v0-2-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/signal-engagement-purpose-entry-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           SOURCE_SHA="$(cat staging-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
@@ -67,7 +67,9 @@ jobs:
           test -f _site/signal-story.html
           test -f _site/join-the-moment.html
           grep -Fq 'href="signal-story.html#book"' _site/signal.html
-          grep -Fq 'href="join-the-moment.html#intent"' _site/signal-story.html
+          grep -Fq 'href="join-the-moment.html#purpose"' _site/signal-story.html
+          grep -Fq 'id="purpose"' _site/join-the-moment.html
+          grep -Fq 'href="#intent">Begin with your purpose' _site/join-the-moment.html
           grep -Fq 'JTM REQUEST v0.1' _site/join-the-moment.html
           grep -Fq 'id="contact-consent"' _site/join-the-moment.html
           python - <<'PY'
