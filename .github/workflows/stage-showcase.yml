@@ -19,7 +19,7 @@ jobs:
       - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 --branch release/signal-engagement-purpose-entry-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/your-purpose-genesis-foreword-20261221 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           SOURCE_SHA="$(cat staging-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
@@ -72,6 +72,20 @@ jobs:
           grep -Fq 'href="#intent">Begin with your purpose' _site/join-the-moment.html
           grep -Fq 'JTM REQUEST v0.1' _site/join-the-moment.html
           grep -Fq 'id="contact-consent"' _site/join-the-moment.html
+          # Accepted Your Purpose / Genesis Foreword and shared navigation qualification.
+          for file in genesis.html showcase-theme.css showcase-theme.js signal-journey-theme.css assets/purpose-day.webp assets/purpose-night.webp; do
+            test -s "_site/$file"
+          done
+          node --check _site/showcase-theme.js
+          grep -Fq 'proam-showcase-theme-v1' _site/showcase-theme.js
+          grep -Fq 'href="https://jcholman.github.io/proam-labs-demos/genesis/"' _site/genesis.html
+          grep -Fq 'href="practice.html#practice-overview"' _site/practice.html
+          for page in index arena practice understand signal tune-in genesis signal-story join-the-moment; do
+            grep -Fq 'showcase-theme.js' "_site/$page.html"
+          done
+          for page in signal-story join-the-moment; do
+            grep -Fq 'Back to 05 · Signal Before Action' "_site/$page.html"
+          done
           python - <<'PY'
           from pathlib import Path
           import re, subprocess
