@@ -19,7 +19,7 @@ jobs:
       - name: Stage Alpha CoLab review branch
         shell: bash
         run: |
-          git clone --depth 1 --branch release/your-purpose-genesis-foreword-20261221 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/why-typography-20261221-387e770 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           SOURCE_SHA="$(cat staging-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
@@ -43,6 +43,12 @@ jobs:
           sed -i 's#https://jcholman.github.io/proam-labs-demos/thinking-graph-arena-v0-#./thinking-graph-arena-v0-#g;s#\.\./thinking-graph-arena-v0-#./thinking-graph-arena-v0-#g' _site/arena.html
           for version in 2 3 4; do
             test -f "_site/thinking-graph-arena-v0-${version}/index.html"
+          done
+          # Alpha-accepted Why and shared responsive typography.
+          test -s _site/showcase-typography.css
+          grep -Fq 'id="why-title" class="display-heading"' _site/index.html
+          for page in index arena practice understand signal tune-in genesis signal-story join-the-moment; do
+            grep -Fq 'showcase-typography.css?v=20261221-v1' "_site/$page.html"
           done
           # Continuous Listening: correct JavaScript, link handling, and cache version.
           node --check _site/signal-tuner.js
